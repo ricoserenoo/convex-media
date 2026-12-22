@@ -44,12 +44,12 @@ const fil = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemL
         {d.tracklist.length > 0 && <div style="margin-top:24px"><h2 class="titre t3" style="margin-bottom:18px">Tracklist</h2><ol class="pistes">{d.tracklist.map((t) => <li>{t}</li>)}</ol></div>}
       </div>
       <dl class="fiche">
-        <dt>Artiste</dt><dd><a href={lien(`artistes/${artiste.id}/`)}>{artiste.data.nom}</a></dd>
-        <dt>Ville</dt><dd><a href={lien(`sets/?ville=${cle(d.ville)}`)}>{d.ville}</a></dd>
-        <dt>Sortie</dt><dd><time datetime={iso(d.date)}>{dateLongue(d.date)}</time></dd>
-        {d.duree && <><dt>Durée</dt><dd>{d.duree}</dd></>}
-        {d.styles.length > 0 && <><dt>Styles</dt><dd>{d.styles.join(', ')}</dd></>}
-        <dt>Saison</dt><dd>{d.saison}</dd>
+        <dt>Artiste{' '}</dt><dd><a href={lien(`artistes/${artiste.id}/`)}>{artiste.data.nom}</a>{' '}</dd>
+        <dt>Ville{' '}</dt><dd><a href={lien(`sets/?ville=${cle(d.ville)}`)}>{d.ville}</a>{' '}</dd>
+        <dt>Sortie{' '}</dt><dd><time datetime={iso(d.date)}>{dateLongue(d.date)}</time>{' '}</dd>
+        {d.duree && <><dt>Durée{' '}</dt><dd>{d.duree}{' '}</dd></>}
+        {d.styles.length > 0 && <><dt>Styles{' '}</dt><dd>{d.styles.join(', ')}{' '}</dd></>}
+        <dt>Saison{' '}</dt><dd>{d.saison}{' '}</dd>
       </dl>
     </div>
   </div>
