@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "sync": "node scripts/sync-youtube.mjs",
     "build": "astro build && pagefind --site dist --force-language fr",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "hebergeur": "npm run build && node -e \"require('fs').copyFileSync('hebergement/htaccess','dist/.htaccess')\""
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

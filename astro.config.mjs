@@ -1,11 +1,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// L'adresse suit le dépôt GitHub (compte et nom), donc le site peut changer de compte sans rien modifier.
-// Le jour où Convex a son nom de domaine : SITE_URL='https://…' et SITE_BASE='/'.
-const [compte, depot] = (process.env.GITHUB_REPOSITORY || 'ricoserenoo/convex-media').split('/');
-const SITE = process.env.SITE_URL || `https://${compte}.github.io`;
-const BASE = process.env.SITE_BASE || (depot === `${compte}.github.io` ? '/' : `/${depot}`);
+// Sur GitHub, l'aperçu suit l'adresse du dépôt. Partout ailleurs, le site est construit pour convex.ma.
+const [compte, depot] = (process.env.GITHUB_REPOSITORY || '').split('/');
+const SITE = process.env.SITE_URL || (compte ? `https://${compte}.github.io` : 'https://convex.ma');
+const BASE = process.env.SITE_BASE || (depot && depot !== `${compte}.github.io` ? `/${depot}` : '/');
 
 export default defineConfig({
   site: SITE,

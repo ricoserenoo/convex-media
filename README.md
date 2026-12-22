@@ -34,6 +34,8 @@ La marque utilise Polymath (OH no Type Company). La version « Demo » est rése
 
 Chaque changement part ensuite tout seul sur l'hébergement. L'adresse github.io reste un aperçu, jamais visible sur Google.
 
+Pour reprendre le site hors de GitHub : voir REPRENDRE-LE-SITE.md.
+
 ## Sur un ordinateur
 
 `npm install`, puis `npm run dev` (aperçu) ou `npm run build` (site final dans `dist/`).
