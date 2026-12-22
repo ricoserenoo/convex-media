@@ -35,8 +35,13 @@ def main():
 
     contexte = ssl.create_default_context(cafile=os.environ.get('FTP_CERTIFICAT') or None)
     ftp = FTPS(context=contexte, timeout=60, encoding='utf-8')
-    ftp.connect(reglage('FTP_HOTE'), int(os.environ.get('FTP_PORT') or 21))
-    ftp.login(reglage('FTP_UTILISATEUR'), reglage('FTP_MOT_DE_PASSE'))
+    try:
+        ftp.connect(reglage('FTP_HOTE'), int(os.environ.get('FTP_PORT') or 21))
+        ftp.login(reglage('FTP_UTILISATEUR'), reglage('FTP_MOT_DE_PASSE'))
+    except ssl.SSLCertVerificationError as e:
+        sys.exit(f"Certificat refusé ({e.verify_message}). Mets dans FTP_HOTE le nom du serveur affiché dans cPanel, pas ftp.convex.ma.")
+    except ftplib.error_perm:
+        sys.exit('Identifiant ou mot de passe FTP refusé. Vérifie FTP_UTILISATEUR et FTP_MOT_DE_PASSE.')
     ftp.prot_p()
     ftp.cwd(reglage('FTP_DOSSIER', 'public_html'))
 
