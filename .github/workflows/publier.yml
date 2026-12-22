@@ -40,3 +40,30 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v5
+  # Envoi sur HeberJahiz : dort tant que la variable HEBERJAHIZ ne vaut pas « oui ».
+  heberjahiz:
+    needs: construire
+    if: vars.HEBERJAHIZ == 'oui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Construire pour le nom de domaine
+        run: |
+          npm ci
+          npm run build
+          cp hebergement/htaccess dist/.htaccess
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_BASE: /
+      - name: Envoyer le site
+        run: python3 scripts/envoyer-ftp.py dist
+        env:
+          FTP_HOTE: ${{ secrets.FTP_HOTE }}
+          FTP_UTILISATEUR: ${{ secrets.FTP_UTILISATEUR }}
+          FTP_MOT_DE_PASSE: ${{ secrets.FTP_MOT_DE_PASSE }}
+          FTP_DOSSIER: ${{ vars.FTP_DOSSIER }}
