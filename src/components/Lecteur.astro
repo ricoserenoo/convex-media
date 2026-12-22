@@ -1,13 +1,13 @@
 ---
 // La vidéo YouTube ne se charge qu'au clic : page légère et aucun cookie YouTube avant lecture.
 import Photo from './Photo.astro';
-import Lentille from './Lentille.astro';
+import Lecture from './Lecture.astro';
 interface Props { id: string; titre: string }
 const { id, titre } = Astro.props;
 ---
 <div class="lecteur" data-yt={id} data-titre={titre}>
   <a href={`https://www.youtube.com/watch?v=${id}`} aria-label={`Lire ${titre}`}>
-    <Photo id={id} tailles="(max-width: 1100px) 100vw, 1100px" prioritaire /><Lentille lecture />
+    <Photo id={id} tailles="(max-width: 1100px) 100vw, 1100px" prioritaire /><Lecture />
   </a>
 </div>
 <script>

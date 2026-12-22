@@ -1,10 +1,11 @@
 /* Convex : charte = vert, brun, olive, taupe, noir, papier. Titres Inter Black très serrés
-   (police de secours de Polymath Display : changer --titre le jour où la licence web est achetée). */
+   en attendant la licence web de Polymath, la police de la marque (voir README.md). */
 :root {
   --noir: #0b0d0c; --vert: #1a2b25; --brun: #7f5434; --olive: #58562f; --taupe: #a49e92;
   --papier: #f4f1ea; --papier-2: #e6e1d3; --encre: #0b0d0c; --cuivre: #d5a57e;
   --titre: 'Inter Variable', Inter, system-ui, sans-serif;
   --texte: 'Inter Variable', Inter, system-ui, sans-serif;
+  --serrage: -.04em;
   --bord: clamp(20px, 4vw, 56px);
   --section: clamp(56px, 8vw, 120px);
   --filet: rgb(255 255 255 / .2);
@@ -29,7 +30,7 @@ button, input, select, textarea { font: inherit; }
 .taupe { background: #6f695e; }
 .vert, .brun, .olive, .taupe { color: #fff; --filet: rgb(255 255 255 / .28); }
 .papier-fond { background: var(--papier); color: var(--encre); --filet: rgb(11 13 12 / .2); }
-.titre { font-family: var(--titre); font-weight: 900; letter-spacing: -.04em; word-spacing: .08em; line-height: .96; text-wrap: balance; }
+.titre { font-family: var(--titre); font-weight: 900; letter-spacing: var(--serrage); word-spacing: .08em; line-height: .96; text-wrap: balance; }
 .t1 { font-size: clamp(56px, 11vw, 190px); line-height: .86; }
 .t2 { font-size: clamp(38px, 5.4vw, 88px); }
 .t3 { font-size: clamp(28px, 3vw, 46px); }
@@ -71,22 +72,16 @@ button, input, select, textarea { font: inherit; }
 @media (max-width: 1080px) { .menu { display: none; } .mobile { display: block; } .outils { margin-left: auto; } }
 @media (max-width: 560px) { .outils > .bouton { display: none; } .barre { min-height: 64px; } .tiroir { inset-block-start: 64px; } }
 
-/* La lentille */
-.lentille { width: clamp(76px, 8vw, 128px); height: auto; overflow: visible; }
-.lentille path { transition: translate .45s cubic-bezier(.2, .8, .2, 1); }
-.image .lentille, .lecteur .lentille { position: absolute; left: 50%; top: 50%; translate: -50% -50%; filter: drop-shadow(0 2px 14px rgb(0 0 0 / .45)); }
-.carte .lentille { width: 84px; opacity: 0; transition: opacity .25s; }
-a:hover > .image .lentille, a:focus-visible > .image .lentille { opacity: 1; }
-a:hover .lentille .g, a:focus-visible .lentille .g { translate: -12px 0; }
-a:hover .lentille .d, a:focus-visible .lentille .d { translate: 12px 0; }
-@media (prefers-reduced-motion: reduce) { .lentille path, .verre img, .image img { transition: none !important; } }
+/* Bouton lecture */
+.lecture { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: clamp(64px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: var(--vert); }
+.lecture svg { width: 46%; height: auto; margin-left: 6%; }
+.lecteur a:hover .lecture { background: var(--papier-2); }
+@media (prefers-reduced-motion: reduce) { .verre img, .image img { transition: none !important; } }
 
 /* Une */
 .une { position: relative; display: block; text-decoration: none; overflow: hidden; background: var(--noir); isolation: isolate; }
 .une > img { width: 100%; height: min(calc(100svh - 72px), 62vw); min-height: 520px; object-fit: cover; object-position: 50% 22%; }
 .une::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(11 13 12 / .94) 0, rgb(11 13 12 / .6) 30%, transparent 62%); }
-.une .lentille { position: absolute; z-index: 2; left: 50%; top: 38%; translate: -50% -50%; opacity: 0; transition: opacity .3s; }
-.une:hover .lentille, .une:focus-visible .lentille { opacity: 1; }
 .une-texte { position: absolute; z-index: 2; inset: auto 0 0; padding-bottom: clamp(24px, 3vw, 48px); }
 .une .titre { font-size: min(calc(146vw / var(--n)), 23vw, 330px); line-height: .8; margin: 0 0 .13em -.04em; }
 .une-bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 48px; }

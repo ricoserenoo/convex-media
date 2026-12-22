@@ -1,6 +1,5 @@
 ---
 import Photo from './Photo.astro';
-import Lentille from './Lentille.astro';
 import { cle, dateLongue, iso, lien, type SetConvex } from '../lib/outils';
 interface Props { set: SetConvex; niveau?: 'h2' | 'h3' }
 const { set, niveau: H = 'h3' } = Astro.props;
@@ -8,7 +7,7 @@ const d = set.data;
 ---
 <article class="carte" data-ville={cle(d.ville)} data-styles={d.styles.map(cle).join(' ')} data-texte={cle(`${d.titre} ${d.ville} ${d.styles.join(' ')}`)}>
   <a href={lien(`sets/${set.id}/`)}>
-    <div class="image"><Photo id={d.youtube} /><Lentille lecture />{d.duree && <span class="duree">{d.duree}</span>}</div>
+    <div class="image"><Photo id={d.youtube} />{d.duree && <span class="duree">{d.duree}</span>}</div>
     <H class="titre">{d.titre}</H>
     <p class="meta"><span>{d.ville}</span><time datetime={iso(d.date)}>{dateLongue(d.date)}</time></p>
   </a>

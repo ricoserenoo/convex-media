@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '../styles/site.css';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
+import { existsSync } from 'node:fs';
 import { absolu, lien, reglages } from '../lib/outils';
 
 interface Props {
@@ -19,7 +20,16 @@ const accueil = Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_U
 const titreComplet = accueil ? titre : `${titre} · ${reglages.nom}`;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const partage = absolu(image ?? 'partage.png');
-const indexable = reglages.referencement && robots;
+// L'adresse de travail sur github.io ne va jamais sur Google : seul le vrai domaine y va.
+const apercu = (Astro.site?.hostname ?? '').endsWith('.github.io');
+const indexable = reglages.referencement && robots && !apercu;
+// Police de la marque : active dès que les fichiers achetés sont dans public/polices/.
+const police = (fichier: string) => existsSync(`${process.cwd()}/public/polices/${fichier}`);
+const face = (nom: string, f: string, poids: string) => `@font-face{font-family:'${nom}';src:url(${lien(`polices/${f}`)}) format('woff2');font-weight:${poids};font-display:swap}`;
+const polices = [
+  police('titres.woff2') && `${face('Polymath Titres', 'titres.woff2', '900')}:root{--titre:'Polymath Titres','Inter Variable',sans-serif;--serrage:-.02em}`,
+  police('textes.woff2') && `${face('Polymath Textes', 'textes.woff2', '100 700')}:root{--texte:'Polymath Textes','Inter Variable',sans-serif}`,
+].filter(Boolean).join('');
 const organisation = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -44,6 +54,7 @@ const organisation = {
     <link rel="manifest" href={lien('manifest.webmanifest')} />
     <link rel="alternate" type="application/rss+xml" title="Convex" href={lien('rss.xml')} />
     <link rel="preconnect" href="https://i.ytimg.com" />
+    {polices && <style is:inline set:html={polices} />}
     <meta property="og:site_name" content={reglages.nom} />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:type" content={type} />
