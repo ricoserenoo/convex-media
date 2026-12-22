@@ -1,0 +1,106 @@
+# Back-office Pages CMS (https://app.pagescms.org) : ce que l'équipe peut modifier sans code.
+media:
+  input: public/images
+  output: images
+  categories: [image]
+content:
+  - name: actus
+    label: Actus
+    type: collection
+    path: src/content/actus
+    filename: '{primary}.md'
+    view: { fields: [titre, date, brouillon], primary: titre, sort: [date, titre], default: { sort: date, order: desc } }
+    fields: &article
+      - { name: titre, label: Titre, type: string, required: true }
+      - { name: chapo, label: Chapô (2 phrases), type: text, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: auteur, label: Signature, type: string, default: "L'équipe Convex" }
+      - { name: set, label: Set lié (donne sa photo à l'article), type: reference, options: { collection: sets, search: titre, value: '{name}', label: '{fields.titre}' } }
+      - { name: image, label: Image (remplace la photo du set), type: image }
+      - { name: aLaUne, label: En tête de la page d'accueil, type: boolean }
+      - { name: brouillon, label: Brouillon (caché du site), type: boolean }
+      - { name: etiquettes, label: Étiquettes, type: string, list: true }
+      - { name: body, label: Texte, type: rich-text }
+  - name: features
+    label: Features
+    type: collection
+    path: src/content/features
+    filename: '{primary}.md'
+    view: { fields: [titre, date, brouillon], primary: titre, sort: [date, titre], default: { sort: date, order: desc } }
+    fields: *article
+  - name: sets
+    label: Sets
+    type: collection
+    path: src/content/sets
+    filename: '{primary}.md'
+    view: { fields: [titre, ville, date], primary: titre, sort: [date, titre], default: { sort: date, order: desc } }
+    fields:
+      - { name: titre, label: Nom affiché, type: string, required: true }
+      - { name: artiste, label: Fiche artiste, type: reference, required: true, options: { collection: artistes, search: nom, value: '{name}', label: '{fields.nom}' } }
+      - { name: ville, label: Ville, type: string, required: true }
+      - { name: date, label: Date de sortie, type: date, required: true }
+      - { name: youtube, label: Identifiant YouTube (11 caractères), type: string, required: true }
+      - { name: soundcloud, label: Lien SoundCloud, type: string }
+      - { name: duree, label: Durée (1:00:45), type: string }
+      - { name: saison, label: Saison, type: number, default: 1 }
+      - { name: styles, label: Styles, type: string, list: true }
+      - { name: accroche, label: Accroche (1 phrase), type: text }
+      - { name: tracklist, label: Tracklist (un morceau par ligne), type: string, list: true }
+      - { name: cadrage, label: Position du visage (0 gauche à 100 droite), type: number, default: 50 }
+  - name: artistes
+    label: Artistes
+    type: collection
+    path: src/content/artistes
+    filename: '{primary}.md'
+    view: { fields: [nom, ville], primary: nom, sort: [nom] }
+    fields:
+      - { name: nom, label: Nom, type: string, required: true }
+      - { name: ville, label: Ville, type: string, required: true }
+      - { name: langueBio, label: Langue de la bio, type: select, default: fr, options: { values: [fr, en, ar] } }
+      - { name: instagram, label: Lien Instagram, type: string }
+      - { name: soundcloud, label: Lien SoundCloud, type: string }
+      - { name: body, label: Bio, type: rich-text }
+  - name: events
+    label: Events
+    type: collection
+    path: src/content/events
+    filename: '{primary}.md'
+    view: { fields: [titre, statut, date], primary: titre }
+    fields:
+      - { name: titre, label: Titre, type: string, required: true }
+      - { name: accroche, label: Accroche, type: text, required: true }
+      - { name: statut, label: Statut, type: select, default: bientot, options: { values: [ { value: bientot, label: Bientôt }, { value: ouvert, label: Ouvert }, { value: passe, label: Passé } ] } }
+      - { name: couleur, label: Couleur, type: select, default: vert, options: { values: [vert, brun, olive, taupe] } }
+      - { name: date, label: Date, type: date }
+      - { name: lieu, label: Lieu, type: string }
+      - { name: billetterie, label: Lien billetterie, type: string }
+      - { name: format, label: Étapes, type: object, list: true, fields: [ { name: etape, label: Étape, type: string }, { name: chiffre, label: Chiffre, type: string }, { name: texte, label: Texte, type: string } ] }
+      - { name: prix, label: Prix, type: object, list: true, fields: [ { name: rang, label: Rang, type: string }, { name: montant, label: Montant, type: string } ] }
+      - { name: body, label: Texte, type: rich-text }
+  - name: rubriques
+    label: Academy, Podcast, Label, Shop
+    type: collection
+    path: src/content/rubriques
+    view: { fields: [titre, ouverte], primary: titre }
+    fields:
+      - { name: titre, label: Titre, type: string, required: true }
+      - { name: accroche, label: Accroche, type: text, required: true }
+      - { name: couleur, label: Couleur, type: select, options: { values: [vert, brun, olive, taupe] } }
+      - { name: ordre, label: Ordre dans le menu, type: number }
+      - { name: ouverte, label: Rubrique ouverte, type: boolean }
+      - { name: body, label: Texte, type: rich-text }
+  - name: reglages
+    label: Réglages du site
+    type: file
+    path: src/data/reglages.json
+    fields:
+      - { name: nom, label: Nom, type: string }
+      - { name: slogan, label: Slogan, type: string }
+      - { name: description, label: Description pour Google, type: text }
+      - { name: referencement, label: Visible sur Google, type: boolean }
+      - { name: instagram, label: Instagram, type: string }
+      - { name: youtube, label: YouTube, type: string }
+      - { name: soundcloud, label: SoundCloud, type: string }
+      - { name: tiktok, label: TikTok, type: string }
+      - { name: email, label: E-mail de contact, type: string }
+      - { name: espaceEquipe, label: Lien espace équipe, type: string }
