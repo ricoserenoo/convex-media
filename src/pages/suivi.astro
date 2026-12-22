@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { lien } from '../lib/outils';
+---
+<Base titre="Suivre mon dossier" description="Vois où en est ta candidature Convex avec ta référence et ton e-mail." robots={false} fond="papier">
+  <div class="vert"><section class="cadre ouverture"><h1 class="titre t1">Ton dossier</h1><p class="chapeau">Entre la référence reçue à l'envoi et ton e-mail.</p></section></div>
+  <div class="cadre section" style="display:grid;gap:44px;max-width:1000px;margin-inline:0">
+    <form id="suivi" class="formulaire" style="gap:22px" novalidate>
+      <div class="paire"><label class="champ">Référence<input name="ref" required placeholder="CVX-" autocapitalize="characters" autocomplete="off" /></label><label class="champ">E-mail<input name="email" type="email" required autocomplete="email" /></label></div>
+      <p class="alerte" id="erreur" role="alert" hidden></p>
+      <div class="boutons" style="align-items:center"><button class="bouton fonce" type="submit">Voir mon dossier</button><a class="suite" href={lien('proposer-un-set/')}>Je n'ai pas encore candidaté</a></div>
+    </form>
+    <div id="resultat" aria-live="polite"></div>
+  </div>
+</Base>
+<script is:inline src="https://equipeconvex.github.io/config.js"></script>
+<script>
+  import { connecter, HORS_LIGNE } from '../lib/serveur';
+  const f = document.querySelector<HTMLFormElement>('#suivi')!; const er = document.querySelector<HTMLElement>('#erreur')!; const out = document.querySelector('#resultat')!;
+  const ref = f.elements.namedItem('ref') as HTMLInputElement, mail = f.elements.namedItem('email') as HTMLInputElement;
+  ref.value = new URLSearchParams(location.search).get('ref') ?? '';
+  const etapes = [['recu', 'Reçu', 'On a bien ton dossier et ta vidéo.'], ['en_cours', 'En cours', "L'équipe étudie ton dossier."], ['traite', 'Traité', 'Ton dossier est traité. La réponse arrive.'], ['reponse', 'Réponse', "L'équipe t'a répondu."]];
+  const dire = (m: string) => { er.textContent = m; er.hidden = false; };
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); er.hidden = true; out.replaceChildren();
+    if (!ref.value.trim() || !mail.validity.valid) { dire('Il faut ta référence (CVX- suivi de 6 caractères) et ton e-mail.'); return; }
+    const sb = connecter(); if (!sb) { dire(HORS_LIGNE); return; }
+    const b = f.querySelector('button')!; b.disabled = true;
+    const r = await sb.rpc('track_application', { p_ref: ref.value, p_email: mail.value }); b.disabled = false;
+    if (r.error) { dire(HORS_LIGNE); return; }
+    const d = r.data?.[0]; if (!d) { dire('Aucun dossier avec cette référence et cet e-mail. Vérifie les deux.'); return; }
+    const i = etapes.findIndex(([c]) => c === d.status);
+    const el = (t: string, c = '', x = '') => { const n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; };
+    const ol = el('ol', 'etapes'); etapes.forEach(([, n], k) => ol.append(el('li', k <= i ? 'fait' : '', n)));
+    const bloc = el('div'); (bloc as HTMLElement).style.cssText = 'display:grid;gap:22px';
+    bloc.append(el('h2', 'titre t2', d.artist), ol, el('p', 'chapeau', etapes[i]?.[2] ?? ''));
+    if (d.reply) { const p = el('p', 'chapeau'); p.append(el('b', '', "Message de l'équipe : "), d.reply); bloc.append(p); }
+    out.append(bloc);
+  });
+</script>

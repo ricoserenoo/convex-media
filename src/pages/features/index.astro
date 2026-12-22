@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { tousLesArticles } from '../../lib/outils';
+const articles = (await tousLesArticles()).filter((a) => a.collection === 'features');
+---
+<Base titre="Features" description="Des portraits, des guides et des histoires qui prennent leur temps." fond="papier">
+  <section class="cadre ouverture"><h1 class="titre t1">Features</h1><p class="chapeau">Des portraits, des guides et des histoires qui prennent leur temps.</p></section>
+  <div class="cadre papiers" style="padding-bottom:var(--section)">{articles.map((a) => <CarteArticle article={a} niveau="h2" />)}</div>
+</Base>

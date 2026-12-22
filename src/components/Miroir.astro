@@ -1,0 +1,11 @@
+---
+// Portrait dans un miroir convexe : la signature du booth.
+import { vignette, lien } from '../lib/outils';
+interface Props { id: string; nom: string; ville: string; youtube: string; cadrage?: number }
+const { id, nom, ville, youtube, cadrage = 50 } = Astro.props;
+---
+<a class="miroir" href={lien(`artistes/${id}/`)}>
+  <span class="verre"><img src={vignette(youtube)} alt="" style={`--fx:${cadrage / 100}`} width="1280" height="720" loading="lazy" decoding="async" /></span>
+  <span class="titre">{nom}</span>
+  <span class="ville">{ville}</span>
+</a>

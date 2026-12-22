@@ -1,0 +1,43 @@
+---
+import Logo from './Logo.astro';
+import { getCollection } from 'astro:content';
+import { lien } from '../lib/outils';
+const rubriques = (await getCollection('rubriques')).sort((a, b) => a.data.ordre - b.data.ordre);
+const menu = [['Sets', 'sets/'], ['Actus', 'actus/'], ['Features', 'features/'], ['Events', 'events/'], ['Artistes', 'artistes/']];
+const plus = [...rubriques.map((r) => [r.data.titre, `${r.id}/`]), ['À propos', 'a-propos/']];
+const ici = (c: string) => (Astro.url.pathname.startsWith(lien(c)) ? 'page' : undefined);
+---
+<header class="entete">
+  <div class="cadre barre">
+    <a class="logo" href={lien()} aria-label="Convex, accueil"><Logo aria-hidden="true" /></a>
+    <nav class="menu" aria-label="Menu principal">
+      {menu.map(([n, c]) => <a href={lien(c)} aria-current={ici(c)}>{n}</a>)}
+      <details class="plus">
+        <summary>Plus</summary>
+        <div>{plus.map(([n, c]) => <a href={lien(c)} aria-current={ici(c)}>{n}</a>)}</div>
+      </details>
+    </nav>
+    <div class="outils">
+      <a class="loupe" href={lien('recherche/')} aria-label="Rechercher">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m20 20-4.6-4.6" /></svg>
+      </a>
+      <a class="bouton petit" href={lien('proposer-un-set/')}>Proposer un set</a>
+      <details class="mobile">
+        <summary>Menu</summary>
+        <div class="tiroir">
+          <nav aria-label="Menu mobile">
+            {menu.map(([n, c]) => <a class="titre" href={lien(c)} aria-current={ici(c)}>{n}</a>)}
+            <div class="petits">{plus.map(([n, c]) => <a href={lien(c)}>{n}</a>)}</div>
+            <a class="bouton" href={lien('proposer-un-set/')}>Proposer un set</a>
+          </nav>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  // Ferme les menus au clic extérieur et avec Échap.
+  const menus = document.querySelectorAll<HTMLDetailsElement>('.entete details');
+  document.addEventListener('click', (e) => menus.forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menus.forEach((d) => { if (d.open) { d.open = false; d.querySelector('summary')?.focus(); } }); });
+</script>

@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { lien } from '../lib/outils';
+---
+<Base titre="Recherche" description="Chercher un artiste, un set ou un article." robots={false}>
+  <div class="vert" style="min-height:80vh"><section class="cadre ouverture">
+    <h1 class="titre t2">Recherche</h1>
+    <input class="champ-recherche" id="q" type="search" placeholder="Artiste, morceau, ville, style" aria-label="Rechercher sur le site" autocomplete="off" data-base={lien('pagefind/pagefind.js')} />
+    <p id="etat" aria-live="polite">Tape un nom, un morceau ou une ville.</p>
+  </section>
+  <ol class="cadre" id="resultats" style="list-style:none;padding-bottom:var(--section)"></ol></div>
+</Base>
+<style is:global>
+  #resultats a { display: grid; gap: 6px; padding: 20px 0; border-top: 1px solid var(--filet); text-decoration: none; }
+  #resultats a:hover .titre { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
+  #resultats mark { background: var(--cuivre); color: var(--noir); }
+  #resultats p { max-width: 60em; }
+</style>
+<script>
+  const q = document.querySelector<HTMLInputElement>('#q')!;
+  const etat = document.querySelector('#etat')!;
+  const liste = document.querySelector('#resultats')!;
+  let moteur: any; let tour = 0;
+  async function chercher() {
+    const mot = q.value.trim(); const t = ++tour;
+    history.replaceState(null, '', mot ? `?q=${encodeURIComponent(mot)}` : location.pathname);
+    if (!mot) { liste.replaceChildren(); etat.textContent = 'Tape un nom, un morceau ou une ville.'; return; }
+    try { moteur ??= await import(/* @vite-ignore */ q.dataset.base!); } catch { etat.textContent = 'La recherche ne répond pas. Recharge la page.'; return; }
+    const r = await moteur.debouncedSearch(mot, {}, 180);
+    if (!r || t !== tour) return;
+    const pages = await Promise.all(r.results.slice(0, 20).map((x: any) => x.data()));
+    if (t !== tour) return;
+    etat.textContent = pages.length ? `${r.results.length} résultat${r.results.length > 1 ? 's' : ''}` : `Rien pour « ${mot} ». Essaie un autre mot.`;
+    liste.replaceChildren(...pages.map((p: any) => {
+      const li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('span'), ex = document.createElement('p');
+      a.href = p.url; h.className = 'titre t3'; h.textContent = p.meta.title; ex.innerHTML = p.excerpt; a.append(h, ex); li.append(a); return li;
+    }));
+  }
+  q.addEventListener('input', chercher);
+  q.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (q.value) chercher(); else if (matchMedia('(hover: hover)').matches) q.focus();
+</script>

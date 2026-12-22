@@ -1,0 +1,9 @@
+---
+// La lentille du logo Convex, reprise comme bouton lecture et comme signature.
+const { lecture = false, ...rest } = Astro.props;
+---
+<svg class="lentille" viewBox="128 -10 282 206" fill="currentColor" aria-hidden="true" {...rest}>
+<path class="g" transform="translate(-22.304 0.0)" d="M205.4,92.326c0-39.7,20.379-73.936,49.8-89.725,1.713-.92.453-2.942-1.588-2.551C194.351,11.373,150.9,48.395,150.9,92.326s43.448,80.955,102.7,92.277c2.042.39,3.3-1.632,1.588-2.551-29.419-15.79-49.8-50.027-49.8-89.726"/>
+<path class="d" transform="translate(-52.943 0.0)" d="M360.6.049c-2.042-.39-3.3,1.632-1.588,2.551,29.419,15.79,49.8,50.027,49.8,89.726s-20.379,73.937-49.8,89.726c-1.713.919-.453,2.941,1.588,2.551,59.255-11.322,102.7-48.344,102.7-92.277S419.851,11.372,360.6.049"/>
+{lecture && <path class="tri" d="M243 62.5v60l54-30z"/>}
+</svg>

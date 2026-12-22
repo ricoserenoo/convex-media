@@ -1,0 +1,1 @@
+{ "name": "Convex", "short_name": "Convex", "start_url": "./", "display": "minimal-ui", "background_color": "#0b0d0c", "theme_color": "#1a2b25", "icons": [ { "src": "icone-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" } ] }

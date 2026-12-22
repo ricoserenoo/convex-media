@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { lien, reglages } from '../lib/outils';
+---
+<Base titre="Confidentialité" description="Ce que Convex garde de toi quand tu visites le site ou que tu envoies un dossier." fond="papier">
+  <section class="cadre ouverture"><h1 class="titre t2">Confidentialité</h1></section>
+  <div class="cadre" style="padding-bottom:var(--section)"><div class="prose" style="max-width:44em">
+    <p>Tu peux lire tout le site sans compte. Il ne pose aucun cookie publicitaire et ne contient aucun outil de suivi.</p>
+    <h2>Quand tu regardes une vidéo</h2>
+    <p>Les images des sets viennent de YouTube. Le lecteur ne se charge que si tu appuies sur lecture. À ce moment-là, les règles de YouTube s'appliquent.</p>
+    <h2>Quand tu envoies un dossier</h2>
+    <p>On garde ce que tu écris dans le <a href={lien('proposer-un-set/')}>formulaire</a> : nom, e-mail, téléphone, Instagram, ville, liens, motivation, ainsi que ta vidéo. Seule l'équipe Convex y a accès, pour étudier ta candidature et te répondre. Les dossiers sont hébergés chez Supabase.</p>
+    <h2>Consulter ou retirer ton dossier</h2>
+    <p>Ta référence te permet de <a href={lien('suivi/')}>suivre ton dossier</a>. Pour le corriger ou le faire supprimer, écris-nous sur <a href={reglages.instagram}>Instagram</a>{reglages.email && <> ou à <a href={`mailto:${reglages.email}`}>{reglages.email}</a></>} en donnant cette référence.</p>
+  </div></div>
+</Base>

@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/site.css';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { absolu, lien, reglages } from '../lib/outils';
+
+interface Props {
+  titre: string;
+  description: string;
+  image?: string;
+  type?: string;
+  donnees?: object[];
+  robots?: boolean;
+  fond?: string;
+}
+const { titre, description, image, type = 'website', donnees = [], robots = true, fond = 'noir' } = Astro.props;
+const accueil = Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL.replace(/\/$/, '');
+const titreComplet = accueil ? titre : `${titre} · ${reglages.nom}`;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const partage = absolu(image ?? 'partage.png');
+const indexable = reglages.referencement && robots;
+const organisation = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: reglages.nom,
+  url: absolu(''),
+  logo: absolu('icone-512.png'),
+  sameAs: [reglages.youtube, reglages.instagram, reglages.soundcloud, reglages.tiktok].filter(Boolean),
+};
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#1A2B25" />
+    <link rel="icon" href={lien('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={lien('icone-180.png')} />
+    <link rel="manifest" href={lien('manifest.webmanifest')} />
+    <link rel="alternate" type="application/rss+xml" title="Convex" href={lien('rss.xml')} />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <meta property="og:site_name" content={reglages.nom} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={partage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {[organisation, ...donnees].map((d) => <script type="application/ld+json" is:inline set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body class={`fond-${fond}`}>
+    <a class="saut" href="#contenu">Aller au contenu</a>
+    <Entete />
+    <main id="contenu"><slot /></main>
+    <Pied />
+  </body>
+</html>

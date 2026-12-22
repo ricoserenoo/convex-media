@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import { lien } from '../lib/outils';
+---
+<Base titre="Page introuvable" description="Cette page n'existe pas ou a changé d'adresse." robots={false}>
+  <div class="brun"><section class="cadre plein"><h1 class="titre">404</h1><p class="chapeau">Cette page n'existe pas ou a changé d'adresse.</p><div class="boutons"><a class="bouton" href={lien()}>Retour à l'accueil</a><a class="bouton creux" href={lien('sets/')}>Voir les sets</a></div></section></div>
+</Base>

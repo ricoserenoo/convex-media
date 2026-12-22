@@ -1,0 +1,20 @@
+---
+// Reprend la mise en page des affiches « Lineup » : jour, numéro, nom, styles, ville.
+import Photo from './Photo.astro';
+import { iso, jour, lien, mois, type SetConvex } from '../lib/outils';
+interface Props { sets: SetConvex[] }
+const { sets } = Astro.props;
+---
+<ol class="lineup">
+  {sets.map((s) => (
+    <li>
+      <a href={lien(`sets/${s.id}/`)}>
+        <time datetime={iso(s.data.date)}><span class="num">{jour(s.data.date)}</span><span class="mois">{mois(s.data.date)}</span></time>
+        <span class="nom titre">{s.data.titre}</span>
+        <span class="styles">{s.data.styles.join(' / ')}</span>
+        <span class="ville">{s.data.ville}</span>
+        <span class="apercu"><Photo id={s.data.youtube} tailles="220px" /></span>
+      </a>
+    </li>
+  ))}
+</ol>

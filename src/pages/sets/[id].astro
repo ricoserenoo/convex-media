@@ -1,0 +1,69 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Lecteur from '../../components/Lecteur.astro';
+import CarteSet from '../../components/CarteSet.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { absolu, cle, dateLongue, dureeIso, iso, lien, phraseSet, tousLesArticles, tousLesSets, vignette, type SetConvex } from '../../lib/outils';
+
+export async function getStaticPaths() {
+  const sets = await tousLesSets();
+  return sets.map((set) => {
+    const autres = sets.filter((s) => s.id !== set.id);
+    const score = (s: SetConvex) => (s.data.ville === set.data.ville ? 2 : 0) + s.data.styles.filter((x) => set.data.styles.includes(x)).length;
+    return { params: { id: set.id }, props: { set, proches: autres.sort((a, b) => score(b) - score(a)).slice(0, 4) } };
+  });
+}
+const { set, proches } = Astro.props;
+const d = set.data;
+const artiste = (await getEntry(d.artiste))!;
+const { Content } = await render(set);
+const articles = (await tousLesArticles()).filter((a) => a.data.set?.id === set.id || (a.body ?? '').includes(`sets/${set.id}/`)).slice(0, 3);
+const video = {
+  '@context': 'https://schema.org', '@type': 'VideoObject',
+  name: `${d.titre}, set Convex (${d.ville})`, description: phraseSet(set),
+  thumbnailUrl: [vignette(d.youtube)], uploadDate: `${iso(d.date)}T20:00:00+00:00`, duration: dureeIso(d.duree),
+  embedUrl: `https://www.youtube-nocookie.com/embed/${d.youtube}`,
+  publisher: { '@type': 'Organization', name: 'Convex' },
+};
+const fil = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Sets', 'sets/'], [d.titre, `sets/${set.id}/`]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolu(p) })) };
+---
+<Base titre={`${d.titre}, ${d.ville} : le set`} description={phraseSet(set)} image={vignette(d.youtube)} type="video.other" donnees={[video, fil]}>
+  <div class="vert">
+    <div class="cadre" style="padding-top:clamp(16px,2vw,32px)"><Lecteur id={d.youtube} titre={`${d.titre}, set Convex`} /></div>
+    <div class="cadre set-corps" data-pagefind-body>
+      <div style="display:grid;gap:30px;align-content:start">
+        <h1 class="titre t1">{d.titre}</h1>
+        <p class="chapeau" style="font-size:clamp(20px,1.8vw,27px)">{phraseSet(set)}</p>
+        <div class="boutons" data-pagefind-ignore>
+          <a class="bouton" href={`https://www.youtube.com/watch?v=${d.youtube}`} rel="noopener">Ouvrir sur YouTube</a>
+          {d.soundcloud && <a class="bouton creux" href={d.soundcloud} rel="noopener">Écouter sur SoundCloud</a>}
+          <button class="bouton creux" id="partager" type="button" hidden>Partager</button>
+        </div>
+        <Content />
+        {d.tracklist.length > 0 && <div style="margin-top:24px"><h2 class="titre t3" style="margin-bottom:18px">Tracklist</h2><ol class="pistes">{d.tracklist.map((t) => <li>{t}</li>)}</ol></div>}
+      </div>
+      <dl class="fiche">
+        <dt>Artiste</dt><dd><a href={lien(`artistes/${artiste.id}/`)}>{artiste.data.nom}</a></dd>
+        <dt>Ville</dt><dd><a href={lien(`sets/?ville=${cle(d.ville)}`)}>{d.ville}</a></dd>
+        <dt>Sortie</dt><dd><time datetime={iso(d.date)}>{dateLongue(d.date)}</time></dd>
+        {d.duree && <><dt>Durée</dt><dd>{d.duree}</dd></>}
+        {d.styles.length > 0 && <><dt>Styles</dt><dd>{d.styles.join(', ')}</dd></>}
+        <dt>Saison</dt><dd>{d.saison}</dd>
+      </dl>
+    </div>
+  </div>
+  {articles.length > 0 && <section class="papier-fond section"><div class="cadre"><h2 class="titre t2" style="margin-bottom:36px">À lire</h2><div class="papiers">{articles.map((a) => <CarteArticle article={a} />)}</div></div></section>}
+  <section class="section cadre"><div class="entre"><h2 class="titre t2">Dans la même veine</h2><a class="suite" href={lien('sets/')}>Tous les sets</a></div><div class="quatre">{proches.map((s) => <CarteSet set={s} />)}</div></section>
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('#partager');
+  if (b && (navigator.share || navigator.clipboard)) {
+    b.hidden = false;
+    b.addEventListener('click', async () => {
+      const url = location.href.split(/[?#]/)[0];
+      if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch { /* partage annulé */ } }
+      else { await navigator.clipboard.writeText(url); b.textContent = 'Lien copié'; setTimeout(() => (b.textContent = 'Partager'), 2000); }
+    });
+  }
+</script>

@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { absolu, dateLongue, iso, lien } from '../../lib/outils';
+export async function getStaticPaths() { return (await getCollection('events')).map((e) => ({ params: { id: e.id }, props: { e } })); }
+const { e } = Astro.props;
+const d = e.data;
+const { Content } = await render(e);
+// Google exige une date et un lieu pour un événement : on ne déclare rien tant qu'ils ne sont pas fixés.
+const donnees = d.date && d.lieu ? [{ '@context': 'https://schema.org', '@type': 'Event', name: `${d.titre} Convex`, startDate: iso(d.date), location: { '@type': 'Place', name: d.lieu, address: d.lieu }, description: d.accroche, url: absolu(`events/${e.id}/`), organizer: { '@type': 'Organization', name: 'Convex' } }] : [];
+---
+<Base titre={`${d.titre} Convex`} description={d.accroche} donnees={donnees} fond="noir">
+  <div class={d.couleur} data-pagefind-body>
+    <section class="cadre plein" style="min-height:min(calc(100svh - 72px),680px)">
+      <h1 class="titre" style="font-size:clamp(64px,17vw,300px)">{d.titre}</h1>
+      <div class="une-bas"><p class="chapeau">{d.accroche}</p>
+        <p class="faits" style="font-weight:600">{d.date ? <time datetime={iso(d.date)}>{dateLongue(d.date)}</time> : 'Date et lieu annoncés bientôt'}{d.lieu && `, ${d.lieu}`}</p></div>
+    </section>
+  </div>
+  {d.format.length > 0 && <section class="papier-fond section"><div class="cadre">
+    <h2 class="titre t2" style="margin-bottom:40px">Le format</h2>
+    <ol class="lineup" style="border-color:currentColor">{d.format.map((f) => <li style="display:grid;grid-template-columns:minmax(110px,2fr) 5fr;gap:24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--filet)"><span class="titre" style="font-size:clamp(76px,12vw,190px);line-height:.8;color:var(--vert)">{f.chiffre}</span><span><b style="font-size:20px">{f.etape}</b><br />{f.texte}</span></li>)}</ol>
+  </div></section>}
+  <section class="section cadre deux" style="align-items:start">
+    <div class="prose bio"><Content />{d.billetterie && <p><a class="bouton" href={d.billetterie}>Billetterie</a></p>}</div>
+    {d.prix.length > 0 && <div><h2 class="titre t3" style="margin-bottom:18px">Cash prize</h2><dl class="fiche" style="font-size:20px">{d.prix.map((p) => <><dt>{p.rang}</dt><dd>{p.montant}</dd></>)}</dl></div>}
+  </section>
+  <section class="olive section"><div class="cadre deux"><h2 class="titre t2">En attendant, propose ton set.</h2><p><a class="bouton" href={lien('proposer-un-set/')}>Proposer un set</a></p></div></section>
+</Base>

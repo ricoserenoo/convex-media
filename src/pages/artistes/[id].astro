@@ -1,0 +1,39 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CarteSet from '../../components/CarteSet.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { absolu, tousLesArticles, tousLesSets, vignette } from '../../lib/outils';
+export async function getStaticPaths() {
+  const sets = await tousLesSets();
+  return (await getCollection('artistes')).map((a) => ({ params: { id: a.id }, props: { a, sets: sets.filter((s) => s.data.artiste.id === a.id) } }));
+}
+const { a, sets } = Astro.props;
+const { Content } = await render(a);
+const bio = (a.body ?? '').trim();
+const photo = sets[0]?.data.youtube;
+const styles = [...new Set(sets.flatMap((s) => s.data.styles))];
+const articles = (await tousLesArticles()).filter((x) => x.data.set && sets.some((s) => s.id === x.data.set!.id)).slice(0, 3);
+const resume = sets[0]?.data.accroche || `${a.data.nom}, ${a.data.ville} : le set et le profil sur Convex.`;
+const donnees = [{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'MusicGroup', name: a.data.nom, url: absolu(`artistes/${a.id}/`), genre: styles.length ? styles : undefined, sameAs: [a.data.instagram, a.data.soundcloud].filter(Boolean) } }];
+---
+<Base titre={a.data.nom} description={resume} image={photo ? vignette(photo) : undefined} type="profile" donnees={donnees}>
+  <div class="olive" data-pagefind-body>
+    <section class="cadre artiste-tete">
+      {photo && <span class="verre"><img src={vignette(photo)} alt={`${a.data.nom} au booth Convex`} style={`--fx:${sets[0].data.cadrage / 100}`} width="1280" height="720" fetchpriority="high" /></span>}
+      <div style="display:grid;gap:clamp(28px,3vw,46px)">
+        <h1 class="titre" style={`font-size:clamp(52px,min(${(74 / Math.max(6, a.data.nom.length)).toFixed(1)}vw * 1.35,13vw),220px);line-height:.84`}>{a.data.nom}</h1>
+        <p class="chapeau">{[a.data.ville, ...styles].join(', ')}</p>
+        {(a.data.instagram || a.data.soundcloud) && <div class="boutons">{a.data.instagram && <a class="bouton creux" href={a.data.instagram}>Instagram</a>}{a.data.soundcloud && <a class="bouton creux" href={a.data.soundcloud}>SoundCloud</a>}</div>}
+      </div>
+    </section>
+    {bio && <section class="cadre" style="padding-bottom:var(--section)"><div class="bio prose" lang={a.data.langueBio} style="margin-left:auto;max-width:46em"><Content /></div></section>}
+  </div>
+  <section class="section cadre"><h2 class="titre t2" style="margin-bottom:36px">{sets.length > 1 ? 'Ses sets' : 'Son set'}</h2><div class="grille" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))">{sets.map((s) => <CarteSet set={s} />)}</div></section>
+  {articles.length > 0 && <section class="papier-fond section"><div class="cadre"><h2 class="titre t2" style="margin-bottom:36px">À lire</h2><div class="papiers">{articles.map((x) => <CarteArticle article={x} />)}</div></div></section>}
+</Base>
+<style>
+  .artiste-tete { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 88px); align-items: center; padding-block: clamp(40px, 6vw, 96px); }
+  .artiste-tete .verre { max-width: 460px; margin: 0; }
+  @media (max-width: 760px) { .artiste-tete { grid-template-columns: 1fr; } .artiste-tete .verre { width: 62%; } }
+</style>

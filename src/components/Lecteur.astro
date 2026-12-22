@@ -1,0 +1,28 @@
+---
+// La vidéo YouTube ne se charge qu'au clic : page légère et aucun cookie YouTube avant lecture.
+import Photo from './Photo.astro';
+import Lentille from './Lentille.astro';
+interface Props { id: string; titre: string }
+const { id, titre } = Astro.props;
+---
+<div class="lecteur" data-yt={id} data-titre={titre}>
+  <a href={`https://www.youtube.com/watch?v=${id}`} aria-label={`Lire ${titre}`}>
+    <Photo id={id} tailles="(max-width: 1100px) 100vw, 1100px" prioritaire /><Lentille lecture />
+  </a>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.lecteur').forEach((boite) => {
+    boite.querySelector('a')?.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${boite.dataset.yt}?autoplay=1&rel=0&playsinline=1`;
+      f.title = boite.dataset.titre ?? 'Vidéo';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      boite.replaceChildren(f);
+      f.focus();
+    });
+  });
+</script>

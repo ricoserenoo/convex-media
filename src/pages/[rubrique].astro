@@ -1,0 +1,17 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { lien, reglages } from '../lib/outils';
+export async function getStaticPaths() { return (await getCollection('rubriques')).map((r) => ({ params: { rubrique: r.id }, props: { r } })); }
+const { r } = Astro.props;
+const { Content } = await render(r);
+---
+<Base titre={r.data.titre} description={r.data.accroche} robots={r.data.ouverte}>
+  <div class={r.data.couleur}><section class="cadre plein">
+    <h1 class="titre">{r.data.titre}</h1>
+    <div class="deux" style="align-items:start">
+      <div style="display:grid;gap:16px"><p class="titre t3">{r.data.accroche}</p><div class="chapeau prose"><Content /></div></div>
+      {!r.data.ouverte && <div style="display:grid;gap:18px;justify-items:start"><p class="chapeau">Bientôt. L'annonce se fera sur Instagram et ici.</p><div class="boutons"><a class="bouton" href={reglages.instagram}>Suivre @convex.ofc</a><a class="bouton creux" href={lien('sets/')}>Voir les sets</a></div></div>}
+    </div>
+  </section></div>
+</Base>

@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Miroir from '../../components/Miroir.astro';
+import { tousLesSets } from '../../lib/outils';
+const sets = await tousLesSets();
+const artistes = (await getCollection('artistes')).map((a) => ({ a, set: sets.find((s) => s.data.artiste.id === a.id) })).filter((x) => x.set).sort((x, y) => x.a.data.nom.localeCompare(y.a.data.nom, 'fr'));
+---
+<Base titre="Artistes" description={`Les ${artistes.length} artistes passés derrière le booth Convex.`}>
+  <div class="olive" style="min-height:100vh">
+    <section class="cadre ouverture"><h1 class="titre t1">Artistes</h1><p class="chapeau">{artistes.length} DJs et producteurs passés derrière le booth.</p></section>
+    <div class="cadre miroirs" style="padding-bottom:var(--section)">{artistes.map(({ a, set }) => <Miroir id={a.id} nom={a.data.nom} ville={a.data.ville} youtube={set!.data.youtube} cadrage={set!.data.cadrage} />)}</div>
+  </div>
+</Base>

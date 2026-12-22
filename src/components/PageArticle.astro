@@ -1,0 +1,41 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CarteArticle from './CarteArticle.astro';
+import Lecteur from './Lecteur.astro';
+import GuideVideo from './GuideVideo.astro';
+import { absolu, adresse, dateLongue, imageArticle, iso, lien, tousLesArticles, type Article } from '../lib/outils';
+interface Props { article: Article }
+const { article: a } = Astro.props;
+const { Content } = await render(a);
+const img = await imageArticle(a);
+const set = a.data.set ? await getEntry(a.data.set) : undefined;
+const suite = (await tousLesArticles()).filter((x) => x.id !== a.id).slice(0, 3);
+const mots = (a.body ?? '').split(/\s+/).length;
+const nom = a.collection === 'actus' ? 'Actus' : 'Features';
+const donnees = [{
+  '@context': 'https://schema.org', '@type': a.collection === 'actus' ? 'NewsArticle' : 'Article',
+  headline: a.data.titre, description: a.data.chapo, image: img ? [absolu(img)] : undefined,
+  datePublished: iso(a.data.date), inLanguage: 'fr', mainEntityOfPage: absolu(adresse(a)),
+  author: { '@type': 'Organization', name: a.data.auteur, url: absolu('a-propos/') }, publisher: { '@type': 'Organization', name: 'Convex' },
+}];
+---
+<Base titre={a.data.titre} description={a.data.chapo} image={img} type="article" donnees={donnees} fond="papier">
+  <article data-pagefind-body>
+    <header class="cadre"><div class="article-tete">
+      <p class="surtitre"><a href={lien(`${a.collection}/`)}>{nom}</a></p>
+      <h1 class="titre">{a.data.titre}</h1>
+      <p class="chapeau" style="font-size:clamp(20px,1.8vw,27px)">{a.data.chapo}</p>
+      <p>{a.data.auteur}, le <time datetime={iso(a.data.date)}>{dateLongue(a.data.date)}</time>. {Math.max(1, Math.round(mots / 200))} min de lecture.</p>
+    </div></header>
+    <div class="cadre" style="padding-block:clamp(28px,4vw,60px)">
+      {a.data.guideVideo ? <div class="papier-2" style="background:var(--papier-2);padding:clamp(20px,3vw,40px)"><GuideVideo /></div>
+        : a.collection === 'actus' && set ? <Lecteur id={set.data.youtube} titre={`${set.data.titre}, set Convex`} />
+        : img && <div class="image"><img src={img} alt="" width="1280" height="720" fetchpriority="high" /></div>}
+    </div>
+    <div class="cadre"><div class="article-corps prose"><Content /></div>
+      {a.data.etiquettes.length > 0 && <p class="article-corps" style="margin-top:44px;font-size:15px;opacity:.75">{a.data.etiquettes.join(', ')}</p>}
+    </div>
+  </article>
+  <section class="section cadre"><div class="entre" style="border-top:2px solid;padding-top:28px"><h2 class="titre t2">À lire ensuite</h2></div><div class="papiers">{suite.map((x) => <CarteArticle article={x} />)}</div></section>
+</Base>

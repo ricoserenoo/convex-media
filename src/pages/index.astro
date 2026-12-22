@@ -1,0 +1,84 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Lentille from '../components/Lentille.astro';
+import CarteSet from '../components/CarteSet.astro';
+import CarteArticle from '../components/CarteArticle.astro';
+import Lineup from '../components/Lineup.astro';
+import Miroir from '../components/Miroir.astro';
+import { absolu, dateLongue, iso, lien, minutes, phraseSet, reglages, tousLesArticles, tousLesSets, vignette } from '../lib/outils';
+
+const sets = await tousLesSets();
+const [une, ...suite] = sets;
+const articles = await tousLesArticles();
+const grand = articles.find((a) => a.data.aLaUne) ?? articles[0];
+const autres = articles.filter((a) => a !== grand);
+const battle = await getEntry('events', 'battle-dj');
+const heures = Math.round(sets.reduce((n, s) => n + minutes(s.data.duree), 0) / 60);
+const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Convex', url: absolu(''), inLanguage: 'fr' };
+---
+<Base titre="Convex, la musique électronique vue de Casablanca" description={reglages.description} image={vignette(une.data.youtube)} donnees={[site]}>
+  <a class="une" href={lien(`sets/${une.id}/`)}>
+    <Photo id={une.data.youtube} alt="" tailles="100vw" prioritaire />
+    <Lentille lecture />
+    <div class="une-texte cadre">
+      <h1 class="titre" style={`--n:${Math.max(6, une.data.titre.length)}`}>{une.data.titre}</h1>
+      <div class="une-bas">
+        <p class="chapeau">{phraseSet(une)}</p>
+        <p class="faits"><span>{une.data.ville}</span><time datetime={iso(une.data.date)}>{dateLongue(une.data.date)}</time></p>
+      </div>
+    </div>
+  </a>
+
+  <section class="section cadre">
+    <div class="entre"><h2 class="titre t2">Derniers sets</h2><a class="suite" href={lien('sets/')}>Les {sets.length} sets</a></div>
+    <div class="quatre">{suite.slice(0, 4).map((s) => <CarteSet set={s} />)}</div>
+  </section>
+
+  <section class="papier-fond section">
+    <div class="cadre">
+      <div class="entre"><h2 class="titre t2">À lire</h2><a class="suite" href={lien('features/')}>Toutes les features</a></div>
+      <div class="magazine">
+        <CarteArticle article={grand} grande />
+        <div class="colonne">{autres.slice(0, 3).map((a) => <CarteArticle article={a} />)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="brun section">
+    <div class="cadre">
+      <div class="entre"><h2 class="titre t1">Lineup</h2><p class="chapeau">Un nouveau set chaque vendredi. {sets.length} artistes et près de {heures} heures de musique depuis juin.</p></div>
+      <Lineup sets={suite.slice(4, 12)} />
+      <p style="margin-top:32px"><a class="bouton" href={lien('sets/')}>Voir toute la saison</a></p>
+    </div>
+  </section>
+
+  {battle && (
+    <section class="vert section">
+      <div class="cadre deux">
+        <p class="podium" role="img" aria-label="12 DJs au départ, puis 6, puis 3 finalistes">{battle.data.format.map((f) => <span>{f.chiffre}</span>)}</p>
+        <div style="display:grid;gap:22px;justify-items:start">
+          <h2 class="titre t2">{battle.data.titre}</h2>
+          <p class="chapeau">{battle.data.accroche}</p>
+          <a class="bouton" href={lien('events/battle-dj/')}>Comprendre le battle</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section cadre" style="overflow:hidden">
+    <div class="entre"><h2 class="titre t2">Derrière le booth</h2><a class="suite" href={lien('artistes/')}>Tous les artistes</a></div>
+    <div class="ruban" tabindex="0" role="region" aria-label="Artistes, à faire défiler">{sets.map((s) => <Miroir id={s.data.artiste.id} nom={s.data.titre} ville={s.data.ville} youtube={s.data.youtube} cadrage={s.data.cadrage} />)}</div>
+  </section>
+
+  <section class="olive section">
+    <div class="cadre deux">
+      <h2 class="titre t1">À toi de jouer.</h2>
+      <div style="display:grid;gap:26px;justify-items:start">
+        <p class="chapeau">Un lien vers ton mix, une vidéo de trente minutes, quelques lignes sur ce que tu veux faire vivre. L'équipe écoute chaque dossier complet.</p>
+        <div class="boutons"><a class="bouton" href={lien('proposer-un-set/')}>Proposer un set</a><a class="bouton creux" href={lien('features/filmer-ton-set/')}>Comment filmer ton set</a></div>
+      </div>
+    </div>
+  </section>
+</Base>

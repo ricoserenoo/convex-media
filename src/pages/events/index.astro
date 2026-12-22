@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { dateLongue, iso, lien } from '../../lib/outils';
+const events = await getCollection('events');
+const venir = events.filter((e) => e.data.statut !== 'passe');
+const passes = events.filter((e) => e.data.statut === 'passe');
+const quand = { bientot: 'Date annoncée bientôt', ouvert: 'Inscriptions ouvertes', passe: 'Terminé' };
+---
+<Base titre="Events" description="Battles, soirées et rendez-vous Convex.">
+  <section class="cadre ouverture"><h1 class="titre t1">Events</h1><p class="chapeau">Des battles, des soirées dans des lieux atypiques, 200 personnes maximum.</p></section>
+  {venir.map((e) => (
+    <section class={`${e.data.couleur} section`}><div class="cadre deux">
+      <div style="display:grid;gap:22px;justify-items:start"><h2 class="titre t1">{e.data.titre}</h2><p class="chapeau">{e.data.accroche}</p></div>
+      <div style="display:grid;gap:22px;justify-items:start"><p class="chapeau">{e.data.date ? <time datetime={iso(e.data.date)}>{dateLongue(e.data.date)}</time> : quand[e.data.statut]}{e.data.lieu && `, ${e.data.lieu}`}</p><a class="bouton" href={lien(`events/${e.id}/`)}>Tous les détails</a></div>
+    </div></section>
+  ))}
+  {passes.length > 0 && <section class="section cadre"><h2 class="titre t2">Déjà passés</h2><ul>{passes.map((e) => <li><a href={lien(`events/${e.id}/`)}>{e.data.titre}</a></li>)}</ul></section>}
+</Base>

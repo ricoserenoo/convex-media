@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import CarteSet from '../../components/CarteSet.astro';
+import { cle, tousLesSets } from '../../lib/outils';
+const sets = await tousLesSets();
+const compte = (l: string[]) => [...l.reduce((m, v) => m.set(v, (m.get(v) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'));
+const villes = compte(sets.map((s) => s.data.ville));
+const styles = compte(sets.flatMap((s) => s.data.styles));
+---
+<Base titre="Tous les sets" description={`Les ${sets.length} sets Convex, filmés au booth : Casablanca, Rabat, Marrakech, Tétouan, Dubaï… Un nouveau set chaque vendredi.`} fond="vert">
+  <div class="vert" style="min-height:100vh">
+    <section class="cadre ouverture"><h1 class="titre t1">Sets</h1><p class="chapeau">Un DJ, un booth, une prise. Un nouveau set chaque vendredi.</p></section>
+    <div class="cadre" style="padding-bottom:var(--section)">
+      <form class="filtres" id="filtres" role="search" hidden>
+        <input class="champ-recherche" type="search" name="q" placeholder="Un nom, une ville, un style" aria-label="Chercher un set" autocomplete="off" />
+        <div class="pastilles" role="group" aria-label="Filtrer par ville">{villes.map(([v]) => <button type="button" class="pastille" data-type="ville" data-valeur={cle(v)} aria-pressed="false">{v}</button>)}</div>
+        <div class="pastilles" role="group" aria-label="Filtrer par style">{styles.map(([v]) => <button type="button" class="pastille" data-type="style" data-valeur={cle(v)} aria-pressed="false">{v}</button>)}</div>
+        <p id="compte" aria-live="polite"></p>
+      </form>
+      <div class="grille" id="grille">{sets.map((s) => <CarteSet set={s} niveau="h2" />)}</div>
+    </div>
+  </div>
+</Base>
+<script>
+  const f = document.querySelector<HTMLFormElement>('#filtres')!;
+  const champ = f.elements.namedItem('q') as HTMLInputElement;
+  const boutons = [...f.querySelectorAll<HTMLButtonElement>('.pastille')];
+  const cartes = [...document.querySelectorAll<HTMLElement>('#grille .carte')];
+  const cle = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const url = new URLSearchParams(location.search);
+  const etat: Record<string, string> = { ville: url.get('ville') ?? '', style: url.get('style') ?? '' };
+  champ.value = url.get('q') ?? '';
+  function appliquer() {
+    const q = cle(champ.value);
+    let n = 0;
+    cartes.forEach((c) => {
+      const ok = (!etat.ville || c.dataset.ville === etat.ville) && (!etat.style || c.dataset.styles!.split(' ').includes(etat.style)) && (!q || c.dataset.texte!.includes(q));
+      c.hidden = !ok; if (ok) n++;
+    });
+    boutons.forEach((b) => b.setAttribute('aria-pressed', String(etat[b.dataset.type!] === b.dataset.valeur)));
+    document.querySelector('#compte')!.textContent = n === 0 ? 'Aucun set avec ces critères. Retire un filtre pour élargir.' : n === cartes.length ? `${n} sets` : `${n} set${n > 1 ? 's' : ''} sur ${cartes.length}`;
+    const p = new URLSearchParams();
+    if (champ.value) p.set('q', champ.value);
+    if (etat.ville) p.set('ville', etat.ville);
+    if (etat.style) p.set('style', etat.style);
+    history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+  }
+  boutons.forEach((b) => b.addEventListener('click', () => { const t = b.dataset.type!; etat[t] = etat[t] === b.dataset.valeur ? '' : b.dataset.valeur!; appliquer(); }));
+  champ.addEventListener('input', appliquer);
+  f.addEventListener('submit', (e) => e.preventDefault());
+  f.hidden = false; appliquer();
+</script>

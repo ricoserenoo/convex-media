@@ -1,0 +1,17 @@
+---
+import { adresse, dateLongue, imageArticle, iso, lien, nomRubrique, type Article } from '../lib/outils';
+interface Props { article: Article; grande?: boolean; niveau?: 'h2' | 'h3' }
+const { article: a, grande = false, niveau: H = 'h3' } = Astro.props;
+const img = await imageArticle(a);
+---
+<article class:list={['papier', { grande }]}>
+  <a href={lien(adresse(a))}>
+    {img && <div class="image"><img src={img} alt="" width="1280" height="720" loading="lazy" decoding="async" /></div>}
+    <div>
+      <p class="surtitre">{nomRubrique(a)}</p>
+      <H class="titre">{a.data.titre}</H>
+      <p class="chapo">{a.data.chapo}</p>
+      <p class="meta"><time datetime={iso(a.data.date)}>{dateLongue(a.data.date)}</time></p>
+    </div>
+  </a>
+</article>

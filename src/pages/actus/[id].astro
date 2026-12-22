@@ -1,0 +1,8 @@
+---
+import PageArticle from '../../components/PageArticle.astro';
+import { tousLesArticles } from '../../lib/outils';
+export async function getStaticPaths() {
+  return (await tousLesArticles()).filter((a) => a.collection === 'actus').map((article) => ({ params: { id: article.id }, props: { article } }));
+}
+---
+<PageArticle article={Astro.props.article} />

@@ -1,0 +1,20 @@
+---
+import Logo from './Logo.astro';
+import { lien, reglages } from '../lib/outils';
+const reseaux = [['YouTube', reglages.youtube], ['Instagram', reglages.instagram], ['SoundCloud', reglages.soundcloud], ['TikTok', reglages.tiktok]].filter(([, u]) => u);
+---
+<footer class="pied">
+  <div class="cadre">
+    <div class="pied-haut">
+      <Logo class="pied-logo" />
+      <p class="mots">Music<br />People<br />Opportunities</p>
+    </div>
+    <div class="pied-cols">
+      <div><h2>Regarder</h2><a href={lien('sets/')}>Sets</a><a href={lien('artistes/')}>Artistes</a><a href={lien('events/')}>Events</a></div>
+      <div><h2>Lire</h2><a href={lien('actus/')}>Actus</a><a href={lien('features/')}>Features</a><a href={lien('rss.xml')}>Flux RSS</a></div>
+      <div><h2>Participer</h2><a href={lien('proposer-un-set/')}>Proposer un set</a><a href={lien('suivi/')}>Suivre mon dossier</a><a href={reglages.espaceEquipe}>Espace équipe</a></div>
+      <div><h2>Suivre</h2>{reseaux.map(([n, u]) => <a href={u} rel="noopener">{n}</a>)}</div>
+    </div>
+    <p class="pied-bas"><span>Convex, Casablanca</span><span><a href={lien('a-propos/')}>À propos</a> <a href={lien('confidentialite/')}>Confidentialité</a></span></p>
+  </div>
+</footer>

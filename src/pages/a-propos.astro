@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { lien, reglages, tousLesSets } from '../lib/outils';
+const n = (await tousLesSets()).length;
+const rubriques = (await getCollection('rubriques')).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+<Base titre="À propos" description="Convex, le hub de la musique électronique de Mr. ID à Casablanca.">
+  <div class="vert"><section class="cadre ouverture" style="padding-bottom:var(--section)">
+    <h1 class="titre t1">Tous les sons, tous les reflets.</h1>
+    <p class="bio">Convex est le hub de musique électronique de Mr. ID, à Casablanca. On filme un artiste par semaine derrière le même booth, et on raconte la scène qui se construit autour. {n} sets sont déjà en ligne.</p>
+    <p class="bio">Le reste avance au même rythme : des battles, des soirées à taille humaine, une académie, un label.</p>
+    <div class="boutons"><a class="bouton" href={lien('sets/')}>Regarder les sets</a><a class="bouton creux" href={lien('proposer-un-set/')}>Proposer un set</a></div>
+  </section></div>
+  <section class="section cadre"><h2 class="titre t2" style="margin-bottom:32px">Ce qui arrive</h2>
+    <ul class="lineup">{rubriques.map((r) => <li><a href={lien(`${r.id}/`)} style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><span class="nom titre">{r.data.titre}</span><span>{r.data.accroche}</span></a></li>)}</ul>
+  </section>
+  <section class="papier-fond section"><div class="cadre deux"><h2 class="titre t2">Nous écrire</h2><div style="display:grid;gap:18px;justify-items:start"><p class="chapeau">Pour jouer chez Convex, passe par le formulaire : c'est lui que l'équipe lit en premier. Pour le reste, écris-nous sur Instagram{reglages.email && ' ou par e-mail'}.</p><div class="boutons"><a class="bouton fonce" href={reglages.instagram}>@convex.ofc</a>{reglages.email && <a class="bouton fonce" href={`mailto:${reglages.email}`}>{reglages.email}</a>}</div></div></div></section>
+</Base>
